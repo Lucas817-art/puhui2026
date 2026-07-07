@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>普惠平台保单FAQ助手</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+            background: #f0f4fa;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .header {
+            background: linear-gradient(135deg, #004b93, #002f66);
+            color: white;
+            padding: 14px 20px 12px;
+            text-align: center;
+            flex-shrink: 0;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+        }
+        .header h1 {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        .header .desc {
+            font-size: 13px;
+            opacity: 0.92;
+            margin-top: 3px;
+            line-height: 1.5;
+        }
+        .header .wechat-tip {
+            margin-top: 8px;
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.13);
+            border-radius: 8px;
+            font-size: 13px;
+            line-height: 1.6;
+            border: 1px solid rgba(255, 255, 255, 0.20);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 2px 4px;
+        }
+        .header .wechat-tip .icon {
+            font-size: 16px;
+            margin-right: 4px;
+        }
+        .header .wechat-tip .num {
+            font-weight: 700;
+            color: #ffd966;
+            letter-spacing: 0.5px;
+            font-size: 15px;
+        }
+        .header .wechat-tip .sub {
+            font-size: 11px;
+            opacity: 0.85;
+            margin-left: 2px;
+        }
+
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: #f0f4fa;
+        }
+        .message {
+            max-width: 90%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 14px;
+            line-height: 1.7;
+            word-break: break-word;
+            animation: fadeIn 0.3s ease;
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .message.user {
+            align-self: flex-end;
+            background: #004b93;
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+        .message.bot {
+            align-self: flex-start;
+            background: white;
+            color: #1e2a3a;
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.07);
+        }
+        .message.bot .answer-title {
+            font-weight: 700;
+            font-size: 15px;
+            margin-bottom: 8px;
+            color: #004b93;
+        }
+        .message.bot strong {
+            color: #004b93;
+        }
+        .message.bot .section-title {
+            font-weight: 600;
+            margin-top: 10px;
+            margin-bottom: 4px;
+            color: #1e2a3a;
+        }
+        .message.bot .section-title:first-of-type {
+            margin-top: 0;
+        }
+        .message.bot .highlight {
+            background: #fff3cd;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+        .message.bot .warning {
+            color: #d93025;
+            font-weight: 500;
+            background: #fce8e6;
+            padding: 8px 12px;
+            border-radius: 6px;
+            margin: 6px 0;
+        }
+        .message.bot .link-text {
+            color: #004b93;
+            word-break: break-all;
+            font-weight: 500;
+            text-decoration: underline;
+        }
+        .message.bot ul,
+        .message.bot ol {
+            padding-left: 20px;
+            margin: 6px 0;
+        }
+        .message.bot li {
+            margin-bottom: 4px;
+        }
+        .message.bot .no-match {
+            color: #555;
+            font-style: normal;
+            background: #fef9e7;
+            padding: 12px 14px;
+            border-radius: 8px;
+            border-left: 4px solid #f5a623;
+        }
+        .message.bot .no-match .wechat-guide {
+            margin-top: 10px;
+            padding: 10px 14px;
+            background: #e8f0fe;
+            border-radius: 8px;
+            border-left: 4px solid #004b93;
+            color: #004b93;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 2px 4px;
+        }
+        .message.bot .no-match .wechat-guide .num {
+            font-weight: 700;
+            color: #d4880f;
+            font-size: 15px;
+        }
+        .message.bot .raw-html p {
+            margin: 6px 0;
+        }
+        .message.bot .raw-html ol,
+        .message.bot .raw-html ul {
+            padding-left: 20px;
+            margin: 6px 0;
+        }
+        .message.bot .raw-html li {
+            margin-bottom: 4px;
+        }
+
+        .input-area {
+            background: white;
+            padding: 10px 16px;
+            display: flex;
+            gap: 8px;
+            border-top: 1px solid #e4e9f0;
+            flex-shrink: 0;
+        }
+        .input-area input {
+            flex: 1;
+            padding: 10px 14px;
+            border: 1px solid #d0d8e3;
+            border-radius: 24px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .input-area input:focus {
+            border-color: #004b93;
+        }
+        .input-area button {
+            width: 44px;
+            height: 44px;
+            border: none;
+            border-radius: 50%;
+            background: #004b93;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+        .input-area button:hover {
+            background: #003a75;
+        }
+        .input-area button:disabled {
+            background: #b0c0d0;
+            cursor: not-allowed;
+        }
+
+        .quick-questions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            padding: 8px 16px 10px;
+            background: #f8fafc;
+            flex-shrink: 0;
+            border-top: 1px solid #e4e9f0;
+            max-height: 126px;
+            overflow-y: auto;
+        }
+        .quick-questions button {
+            background: white;
+            border: 1px solid #d0d8e3;
+            border-radius: 16px;
+            padding: 5px 14px;
+            font-size: 12px;
+            color: #2c3e50;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        .quick-questions button:hover {
+            background: #e3edfc;
+            border-color: #004b93;
+            color: #004b93;
+        }
+
+        .typing {
+            align-self: flex-start;
+            background: white;
+            padding: 12px 18px;
+            border-radius: 12px;
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.07);
+            display: flex;
+            gap: 4px;
+            align-items: center;
+        }
+        .typing span {
+            width: 6px;
+            height: 6px;
+            background: #a0b0c0;
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+        .typing span:nth-child(1) {
+            animation-delay: -0.32s;
+        }
+        .typing span:nth-child(2) {
+            animation-delay: -0.16s;
+        }
+        .typing span:nth-child(3) {
+            animation-delay: 0s;
+        }
+        @keyframes bounce {
+            0%,
+            80%,
+            100% {
+                transform: scale(0);
+            }
+            40% {
+                transform: scale(1);
+            }
+        }
+
+        .footer {
+            text-align: center;
+            padding: 6px;
+            font-size: 11px;
+            color: #8a9aa8;
+            flex-shrink: 0;
+            background: #f8fafc;
+            border-top: 1px solid #e4e9f0;
+        }
+
+        /* 滚动条美化 */
+        .chat-container::-webkit-scrollbar {
+            width: 4px;
+        }
+        .chat-container::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .chat-container::-webkit-scrollbar-thumb {
+            background: #c0cedc;
+            border-radius: 4px;
+        }
+        .quick-questions::-webkit-scrollbar {
+            height: 3px;
+        }
+        .quick-questions::-webkit-scrollbar-thumb {
+            background: #c0cedc;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>🛡️ 普惠平台保单FAQ助手</h1>
+        <div class="desc">政府扶持出口应收账款保障政策 · 智能问答</div>
+        <div class="wechat-tip">
+            <span class="icon">📱</span>
+            <span>办理及咨询请添加广东分公司业务处企业微信：</span>
+            <span class="num">18802014653</span>
+            <span class="sub">（微信 → 添加朋友 → 企业微信联系人 → 输入此号码）</span>
+        </div>
+    </div>
+
+    <div class="chat-container" id="chatContainer">
+        <div class="message bot" id="welcomeMsg">
+            👋 你好！我是普惠平台保单智能助手。<br>
+            本保单是中国信保广东分公司面向广东外贸企业的政府扶持出口应收账款保障政策。<br><br>
+            你可以直接输入问题，比如：<br>
+            • 哪些企业可以申领？<br>
+            • 保障哪些风险？<br>
+            • 最高赔多少？<br>
+            • 信步天下APP怎么用？<br><br>
+            或点击下方任一问题快速提问👇
+        </div>
+    </div>
+
+    <div class="quick-questions" id="quickQuestions"></div>
+
+    <div class="input-area">
+        <input type="text" id="userInput" placeholder="输入你的问题..." autofocus>
+        <button id="sendBtn">➤</button>
+    </div>
+
+    <div class="footer">普惠平台保单FAQ助手 · 数据来源：中国信保广东分公司</div>
+
+    <script>
+        // ================================================================
+        //  1. FAQ 数据库（16 个问题，含短标签 & 关键词）
+        // ================================================================
+        const faqs = [{
+            shortLabel: "保单是什么",
+            keywords: ["普惠平台保单", "保单是什么", "保障期限", "出口应收账款", "理赔", "政策性", "扶持", "一年", "报关出口", "海外风险"],
+            title: "这份普惠平台保单是什么？",
+            answerHtml: `<p>这是中国信保广东分公司面向符合条件广东外贸企业推出的<strong>政府扶持出口应收账款保障政策</strong>，保障期限 <strong>1 年</strong>，货物报关出口后遭遇海外风险收不回货款，可向中国信保申请理赔。</p>
+                        <p>相关完整条款可在申领一周后通过<strong>单一窗口</strong>下载查阅。</p>`
+        }, {
+            shortLabel: "申领条件",
+            keywords: ["申领", "哪些企业", "申领条件", "企业资质", "注册地", "广东省", "深圳", "出口额", "1000万美元", "失信", "偷税漏税",
+                "重复投保", "黑名单", "违法经营", "核验"
+            ],
+            title: "哪些企业可以申领这份保单？",
+            answerHtml: `<p>适用企业需<strong>同时满足</strong>：</p>
+                        <ol>
+                            <li>在 <strong>广东省（不含深圳市）</strong>登记注册；</li>
+                            <li><strong>2025 年出口额 0-1000 万美元（含）</strong>；</li>
+                            <li>无失信黑名单、无偷税漏税等违法经营、不存在重复投保，符合政策扶持要求。</li>
+                        </ol>
+                        <p>不确定资质可直接咨询中国信保广东分公司核验办理条件。</p>`
+        }, {
+            shortLabel: "重复投保",
+            keywords: ["重复投保", "重复申领", "重复", "线下盖章", "免费扶持", "重复享受"],
+            title: "什么情况算重复投保？",
+            answerHtml: `<p>企业线下盖章重复申领同一份普惠出口保障政策，即判定为<strong>重复投保</strong>，无法享受免费扶持。</p>`
+        }, {
+            shortLabel: "是否免费",
+            keywords: ["免费", "保费", "费用", "收费", "全额扶持", "自付", "花钱", "多少钱"],
+            title: "这份普惠保单是免费的吗？",
+            answerHtml: `<p>企业无失信、无偷税漏税、无重复投保等违规情形，可享受政府 <strong>100% 全额保费扶持</strong>，企业无需自付保费。</p>`
+        }, {
+            shortLabel: "是否强制",
+            keywords: ["强制", "必须", "必须领取", "强制申领", "非强制", "自愿", "名单制", "主动申领"],
+            title: "这份保单是强制必须领取的吗？",
+            answerHtml: `<p>政府 <strong>无强制申领要求</strong>。近年全球外贸环境承压，地缘冲突、海外需求疲软导致出口风险大幅上升，本政策为<strong>名单制扶持政策</strong>，仅纳入政府扶持名单的企业可申领，建议企业主动申领，充分利用政策降低出海经营风险。</p>`
+        }, {
+            shortLabel: "现金补贴",
+            keywords: ["现金补贴", "补贴", "WTO", "国际规则", "国际贸易规则", "发现金", "直接补贴", "出口信保", "间接扶持"],
+            title: "政府为什么不直接发现金补贴，而是用出口信保扶持企业？",
+            answerHtml: `<p>受 <strong>WTO 国际贸易规则</strong> 约束，政府直接现金补贴企业会引发国际贸易争端，对我国外贸产生不利影响；通过出口信用保险间接扶持出口符合国际规则，也是全球多数发达国家通用的外贸扶持模式。</p>`
+        }, {
+            shortLabel: "保障风险",
+            keywords: ["保障风险", "商业风险", "政治风险", "破产", "无力偿债", "拖欠货款", "拒收货物", "开证行", "国家风险", "战争", "暴乱",
+                "限制支付", "禁止进口"
+            ],
+            title: "保单能保障哪些风险？",
+            answerHtml: `<p>货物报关出口后，因<strong>商业风险、政治风险</strong>产生的直接货款损失，保险公司按条款承担理赔责任：</p>
+                        <p><strong>1. 商业风险：</strong>买方破产 / 无力偿债、拖欠货款、拒收货物；开证行破产、停业接管、拖欠、拒绝承兑；</p>
+                        <p><strong>2. 政治风险：</strong>买方 / 开证行所在国家 / 地区出台限制支付、禁止进口、撤销进口许可法令；当地发生战争、内战、暴乱、革命，导致买方无法履约。</p>
+                        <p>注：全部保障细则以保单条款为准，可登录<strong>单一窗口</strong>查看完整文本。</p>`
+        }, {
+            shortLabel: "赔偿限额",
+            keywords: ["最高赔偿", "赔偿限额", "15万美元", "90倍", "年度最高", "赔多少", "上限"],
+            title: "一年最高能赔多少钱？",
+            answerHtml: `<p>年度最高赔偿限额取两个数值中<strong>较高</strong>的一项：<br>
+                        <strong>15 万美元</strong> 或 <strong>年度保险费的 90 倍</strong>。</p>`
+        }, {
+            shortLabel: "赔付比例",
+            keywords: ["赔付比例", "赔付", "80%", "赔多少比例", "损失金额", "理赔比例"],
+            title: "出险后赔付比例是多少？",
+            answerHtml: `<p>保单年度最高赔付比例为损失金额的 <strong>80%</strong>。</p>`
+        }, {
+            shortLabel: "办理渠道",
+            keywords: ["办理", "渠道", "单一窗口", "singlewindow", "怎么办理", "去哪里办", "申领渠道", "官网"],
+            title: "去哪里办理这份普惠保单？",
+            answerHtml: `<p>统一登录 <strong>中国国际贸易单一窗口</strong> 官网办理：<br>
+                        <a class="link-text" href="https://www.singlewindow.cn" target="_blank" rel="noopener">https://www.singlewindow.cn</a></p>`
+        }, {
+            shortLabel: "条款查询",
+            keywords: ["条款", "完整条款", "下载", "查看条款", "保单条款", "文本", "产品册子", "一周后"],
+            title: "在哪里查看保单完整条款？",
+            answerHtml: `<p>申领保障 <strong>一周后</strong>，按照产品册子背面的单一窗口操作指引，登录平台即可下载完整保单条款。</p>`
+        }, {
+            shortLabel: "信步天下",
+            keywords: ["信步天下", "APP", "下载", "应用商店", "配套APP", "风控APP", "拓客APP"],
+            title: "免费保单配套的 APP 叫什么，在哪里下载？",
+            answerHtml: `<p>配套风控拓客 APP 名为 <strong>「信步天下」</strong>，手机各大应用商店均可下载。</p>`
+        }, {
+            shortLabel: "邀请码",
+            keywords: ["邀请码", "专属邀请码", "注册", "绑定", "为什么要邀请码", "专属码"],
+            title: "注册 APP 为什么需要专属邀请码？",
+            answerHtml: `<p>本保单为政府免费普惠保障，无法逐一评估企业海外买家资质，每家企业分配<strong>唯一专属邀请码</strong>，注册后才能绑定本次保单信息，解锁全部风控、拓客功能。</p>`
+        }, {
+            shortLabel: "APP功能",
+            keywords: ["APP功能", "买家体检", "资信红绿灯", "资信报警器", "资信导航仪", "风控", "拓客", "买家查询", "风险监控"],
+            title: "信步天下 APP 有哪些功能，分别有什么作用？",
+            answerHtml: `<p><strong>1. 买家体检：</strong>针对长期合作老买家，一键查询企业经营风险；</p>
+                        <p><strong>2. 资信红绿灯：</strong>新买家尽调工具：<br>
+                        🔴 红灯 = 高风险，不建议合作；<br>
+                        🟡 黄灯 = 存在隐患，谨慎交易；<br>
+                        🟢 绿灯 = 资质良好，可正常合作；</p>
+                        <p><strong>3. 资信报警器：</strong>实时监控重点买家，法人变更、地址变动、经营异动、破产等情况自动推送风险提醒；</p>
+                        <p><strong>4. 资信导航仪：</strong>挖掘海外潜在采购客户，获取买家联系方式，助力开拓国际市场。</p>`
+        }, {
+            shortLabel: "现场下载",
+            keywords: ["现场下载", "现场注册", "下载注册", "现场操作", "当场注册"],
+            title: "APP 可以现场下载注册吗？",
+            answerHtml: `<p>可以 <strong>现场直接下载注册</strong>；若企业行程紧张，也可带回公司后自行操作注册。</p>`
+        }, {
+            shortLabel: "企业微信",
+            keywords: ["企业微信", "添加", "微信", "工作人员", "现场添加", "为什么要加", "加微信"],
+            title: "为什么现场必须添加工作人员企业微信？",
+            answerHtml: `<p>共 <strong>3 项核心作用</strong>：</p>
+                        <ol>
+                            <li>日常业务疑问可随时线上咨询，最新惠企扶持政策第一时间微信推送；</li>
+                            <li>发生海外货款拖欠、出险后，可直接通过微信线上报案理赔；</li>
+                            <li>次年若企业仍在政府扶持名单内，续领通知将通过微信发放，全程线上办理，无需往返线下现场。</li>
+                        </ol>`
+        }];
+
+        // ================================================================
+        //  2. DOM 引用
+        // ================================================================
+        const chatContainer = document.getElementById('chatContainer');
+        const userInput = document.getElementById('userInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const quickContainer = document.getElementById('quickQuestions');
+
+        // ================================================================
+        //  3. 渲染快捷按钮
+        // ================================================================
+        faqs.forEach(faq => {
+            const btn = document.createElement('button');
+            btn.textContent = faq.shortLabel;
+            btn.title = faq.title;
+            btn.addEventListener('click', () => handleUserMessage(faq.title));
+            quickContainer.appendChild(btn);
+        });
+
+        // ================================================================
+        //  4. 消息管理
+        // ================================================================
+        function addMessage(type, html) {
+            const div = document.createElement('div');
+            div.className = `message ${type}`;
+            div.innerHTML = html;
+            chatContainer.appendChild(div);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function showTyping() {
+            const div = document.createElement('div');
+            div.className = 'typing';
+            div.id = 'typingIndicator';
+            div.innerHTML = '<span></span><span></span><span></span>';
+            chatContainer.appendChild(div);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function hideTyping() {
+            const el = document.getElementById('typingIndicator');
+            if (el) el.remove();
+        }
+
+        // ================================================================
+        //  5. 构建回答 HTML
+        // ================================================================
+        function buildAnswerHTML(faq) {
+            return `<div class="answer-title">📌 ${faq.title}</div>
+                    <div class="raw-html">${faq.answerHtml}</div>`;
+        }
+
+        // ================================================================
+        //  6. 未命中引导（含企业微信）
+        // ================================================================
+        function buildNoMatchHTML() {
+            return `<div class="no-match">
+                        🙇 抱歉，暂未找到完全匹配的FAQ解答。
+                        <div class="wechat-guide">
+                            📱 如需办理或咨询，请添加 <strong>广东分公司业务处企业微信</strong>：
+                            <span class="num">18802014653</span>
+                            <span style="font-weight:400;font-size:12px;color:#555;">（微信 → 添加朋友 → 企业微信联系人 → 输入此号码）</span>
+                        </div>
+                        <div style="margin-top:10px;color:#666;font-size:13px;">
+                            建议尝试以下关键词：<br>
+                            申领条件、保障风险、赔偿限额、赔付比例、信步天下、邀请码、企业微信
+                        </div>
+                    </div>`;
+        }
+
+        // ================================================================
+        //  7. 意图匹配（模糊搜索 + 权重）
+        // ================================================================
+        function matchFAQ(query) {
+            if (!query || !query.trim()) return null;
+            const q = query.trim().toLowerCase();
+            let best = null;
+            let bestScore = 0;
+
+            faqs.forEach(faq => {
+                let score = 0;
+                faq.keywords.forEach(kw => {
+                    const kwLower = kw.toLowerCase();
+                    if (q.includes(kwLower)) {
+                        score += kwLower.length * 3;
+                    }
+                    if (kwLower.includes(q) || q.includes(kwLower)) {
+                        score += kwLower.length;
+                    }
+                });
+                const titleLower = faq.title.toLowerCase();
+                if (titleLower.includes(q)) {
+                    score += q.length * 2;
+                }
+                if (score > bestScore) {
+                    bestScore = score;
+                    best = faq;
+                }
+            });
+
+            return bestScore > 1 ? best : null;
+        }
+
+        // ================================================================
+        //  8. 处理用户消息
+        // ================================================================
+        function handleUserMessage(text) {
+            if (!text || !text.trim()) return;
+            const query = text.trim();
+
+            addMessage('user', query);
+            userInput.value = '';
+
+            showTyping();
+
+            setTimeout(() => {
+                hideTyping();
+                const matched = matchFAQ(query);
+                if (matched) {
+                    addMessage('bot', buildAnswerHTML(matched));
+                } else {
+                    addMessage('bot', buildNoMatchHTML());
+                }
+            }, 500);
+        }
+
+        // ================================================================
+        //  9. 事件绑定
+        // ================================================================
+        sendBtn.addEventListener('click', () => {
+            handleUserMessage(userInput.value);
+        });
+
+        userInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                handleUserMessage(userInput.value);
+            }
+        });
+
+        // ================================================================
+        //  10. 初始化
+        // ================================================================
+        console.log('✅ 普惠平台保单FAQ助手已启动（16个FAQ，含企业微信引导）');
+    </script>
+
+</body>
+</html>
